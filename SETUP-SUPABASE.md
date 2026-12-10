@@ -163,6 +163,23 @@ Para preencher: importe um CSV com `Codigo;UM` (só essas duas colunas já basta
 do produto. Antes de rodar, o site funciona normalmente: a coluna UM aparece com "—" e o campo some
 do cadastro.
 
+## 13. Sugestões de categoria e tags (migração 014)
+
+No **SQL Editor**, rode `supabase/migracoes/014_sugestoes_classificacao.sql`. Ela:
+
+- cria a tabela `sugestoes_classificacao`. O site (anônimo) **só envia** sugestões: não lê nem altera
+  nada; quem tem login revisa;
+- cria a função `aprovar_sugestao`, que grava a categoria e **acrescenta** as tags no produto numa
+  transação só (entra no Histórico, como qualquer edição);
+- limita a 10 sugestões pendentes por produto.
+
+Na busca, os produtos **sem categoria** ou **sem tags** ganham o botão **Sugerir** (ao lado de
+"Também conhecido por"). O formulário já vem com um palpite automático, tirado dos produtos parecidos,
+para a pessoa conferir e enviar. No painel, a aba **Sugestões** lista as pendentes (com o número no
+rótulo da aba) para editar, **aprovar** ou **recusar**, e traz também as **sugestões automáticas**
+para os produtos que ainda estão vazios. Antes de rodar, o site funciona normalmente: o botão
+Sugerir não aparece e a aba avisa que falta a migração (as sugestões automáticas já funcionam).
+
 ## Como usar o painel de administração
 
 | Aba | Para quê |
@@ -173,6 +190,7 @@ do cadastro.
 | **Tags** | Lista todas as tags com a contagem de produtos. **Renomear** troca a tag em todos os produtos; se o novo nome já existir, as duas viram uma só (mescla). **Excluir** tira a tag de todos. Marca possíveis duplicadas (acento, plural, maiúscula). Tudo vai para o Histórico. |
 | **Categorias** | Lista as categorias com a contagem de produtos. Permite **criar**, **renomear** (se o nome já existir, mescla) e **excluir** (os produtos voltam para `-`). "Ver produtos" abre a lista já filtrada. Categoria de um produto: no cadastro dele ou na **Edição em massa**. |
 | **Sinônimos** | Dicionário de abreviações e jargões da busca do site. Cada grupo (ex.: `cx, caixa`) faz a busca tratar as palavras como iguais, nos dois sentidos. Mostra quantos produtos têm cada palavra. Palavras de até 4 letras só valem como palavra inteira. Uma palavra só pode estar em um grupo. |
+| **Sugestões** | Categorias e tags sugeridas para produtos que estão sem elas: as **enviadas pelo site** (pendentes de revisão) e as **automáticas** (tiradas dos produtos parecidos). Edite se precisar e **aprove** (grava no produto, vai para o Histórico) ou **recuse**. |
 | **Importar CSV** | Atualiza a base em massa (veja abaixo). |
 | **Histórico** | Mostra versões anteriores de qualquer edição/exclusão, com botão **Restaurar**. Alterações em massa aparecem agrupadas, com **Restaurar todos**; dá para filtrar por data (De/Até). |
 

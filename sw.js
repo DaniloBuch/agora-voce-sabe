@@ -11,7 +11,7 @@
 
    Ao mudar a lista de arquivos abaixo, aumente a VERSAO.
    ========================================================================== */
-const VERSAO = "v24";
+const VERSAO = "v25";
 const CACHE = `agora-voce-sabe-${VERSAO}`;
 const ESPERA_REDE_MS = 4000; // rede lenta: depois disso usa o que está guardado (se houver)
 
@@ -28,6 +28,7 @@ const ESSENCIAIS = [
   "css/lista-diaria.css",
   "css/rodape.css",
   "css/sino.css",
+  "css/sugestao.css",
   "css/tabela.css",
   "api.js",
   "config.js",
@@ -42,6 +43,8 @@ const ESSENCIAIS = [
   "js/comum/csv.js",
   "js/comum/catalogo.js",
   "js/comum/cotacao-store.js",
+  "js/comum/site-produto.js",
+  "js/comum/sugerir-classificacao.js",
   "js/lista-diaria/armazenamento.js",
   "js/lista-diaria/leitor.js",
   "js/lista-diaria/painel.js",
@@ -61,6 +64,7 @@ const ESSENCIAIS = [
   "js/busca/principal.js",
   "js/busca/pwa.js",
   "js/busca/site.js",
+  "js/busca/sugestao.js",
   "js/busca/tabela.js",
   "js/busca/vista.js",
   "js/componentes/cabecalho.js",

@@ -3,6 +3,7 @@ import { criarMotor, prepararItem } from "../js/busca/motor.js";
 import { fmt2, fmt4, fmtQtd, fmtSaldo, lerNumeroBR } from "../js/comum/numeros.js";
 import { copiarTexto, copiarHtml } from "../js/comum/copiar.js";
 import { carregarSheetJs } from "../js/comum/excel.js";
+import { montarLink, buscarLinksSite, celulasImagemELink, ALTURA_LINHA_IMAGEM, LARGURA_COLUNA_IMAGEM } from "../js/comum/site-produto.js";
 import { carregarProdutos, carregarSinonimos } from "../js/comum/catalogo.js";
 import { cotacao } from "../js/comum/cotacao-store.js";
 import { CHAVE, lerPrecosESaldos } from "../js/lista-diaria/armazenamento.js";
@@ -351,36 +352,63 @@ const motor = criarMotor();
 
   /* ---------- Excel ---------- */
 
+  // Foto e endereço do site de cada item (sincronização com o site); sem ela, link pela descrição e sem foto
+  async function linksDosItens(itens) {
+    let mapa = null;
+    try {
+      mapa = await buscarLinksSite(itens.map((i) => i.sku));
+    } catch (erro) {
+      console.warn("Links do site indisponíveis:", erro);
+    }
+    return itens.map((i) => montarLink(i, mapa ? mapa.get(String(i.sku)) : undefined));
+  }
+
   async function baixarExcel() {
     const linhas = dadosDaTabela();
     if (!linhas.length) return;
+    const botao = $("#btnExcel");
+    botao.disabled = true;
     try {
       await carregarSheetJs();
     } catch (err) {
+      botao.disabled = false;
       mensagem(err.message, "erro");
       return;
     }
-    const X = window.XLSX;
-    const total = centavos(linhas.reduce((s, l) => s + (l.total || 0), 0));
-    const aoa = [
-      ["Item", "Código", "Descrição do produto", "UM", "Qtd.", "Vl. unit. (R$)", "Vl. total (R$)"],
-      ...linhas.map((l) => [l.item, l.codigo, l.descricao, l.um, l.qtd ?? "", l.unit ?? "", l.total ?? ""]),
-      ["", "", "", "", "", "Total geral (R$)", total],
-    ];
-    const ws = X.utils.aoa_to_sheet(aoa);
-    for (let r = 1; r < aoa.length; r++) {
-      const cod = ws[X.utils.encode_cell({ r, c: 1 })];
-      if (cod) { cod.t = "s"; cod.v = String(cod.v); cod.z = "@"; } // código com os zeros
-      [[4, "#,##0.00"], [5, "#,##0.0000"], [6, "#,##0.00"]].forEach(([c, z]) => {
-        const cel = ws[X.utils.encode_cell({ r, c })];
-        if (cel && cel.t === "n") cel.z = z;
-      });
+    try {
+      const X = window.XLSX;
+      const links = await linksDosItens(linhas.map((l) => ({ sku: l.codigo, descricao: l.descricao })));
+      const total = centavos(linhas.reduce((s, l) => s + (l.total || 0), 0));
+      const cab = ["Item", "Código", "Imagem", "Descrição do produto", "UM", "Qtd.", "Vl. unit. (R$)", "Vl. total (R$)", "Página no site"];
+      const C = Object.fromEntries(cab.map((c, k) => [c, k]));
+      const aoa = [
+        cab,
+        ...linhas.map((l) => [l.item, l.codigo, "", l.descricao, l.um, l.qtd ?? "", l.unit ?? "", l.total ?? "", ""]),
+        ["", "", "", "", "", "", "Total geral (R$)", total, ""],
+      ];
+      const ws = X.utils.aoa_to_sheet(aoa);
+      for (let r = 1; r < aoa.length; r++) {
+        const cod = ws[X.utils.encode_cell({ r, c: C["Código"] })];
+        if (cod) { cod.t = "s"; cod.v = String(cod.v); cod.z = "@"; } // código com os zeros
+        [[C["Qtd."], "#,##0.00"], [C["Vl. unit. (R$)"], "#,##0.0000"], [C["Vl. total (R$)"], "#,##0.00"]].forEach(([c, z]) => {
+          const cel = ws[X.utils.encode_cell({ r, c })];
+          if (cel && cel.t === "n") cel.z = z;
+        });
+        // foto do site (=IMAGEM, clicável) e "Ver no site" com o hiperlink (a linha do total fica de fora)
+        if (r <= linhas.length) celulasImagemELink(X, ws, r, C["Imagem"], C["Página no site"], links[r - 1]);
+      }
+      ws["!cols"] = [{ wch: 6 }, { wch: 9 }, { wch: LARGURA_COLUNA_IMAGEM }, { wch: 62 }, { wch: 5 }, { wch: 9 }, { wch: 15 }, { wch: 15 }, { wch: 14 }];
+      if (links.some((l) => l.imagem)) ws["!rows"] = [{}, ...links.map((l) => (l.imagem ? { hpt: ALTURA_LINHA_IMAGEM } : {}))];
+      const wb = X.utils.book_new();
+      X.utils.book_append_sheet(wb, ws, "Cotação");
+      const d = new Date();
+      X.writeFile(wb, `cotacao_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.xlsx`);
+    } catch (err) {
+      console.error(err);
+      mensagem("Não deu para gerar o Excel.", "erro");
+    } finally {
+      botao.disabled = false;
     }
-    ws["!cols"] = [{ wch: 6 }, { wch: 9 }, { wch: 62 }, { wch: 5 }, { wch: 9 }, { wch: 15 }, { wch: 15 }];
-    const wb = X.utils.book_new();
-    X.utils.book_append_sheet(wb, ws, "Cotação");
-    const d = new Date();
-    X.writeFile(wb, `cotacao_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.xlsx`);
   }
 
   /* ---------- Outras ações ---------- */

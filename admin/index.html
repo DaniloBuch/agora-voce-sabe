@@ -46,6 +46,7 @@
           <button class="aba so-categorias" data-aba="categorias" role="tab" aria-selected="false">Categorias</button>
           <button class="aba so-areas" data-aba="areas" role="tab" aria-selected="false">Áreas</button>
           <button class="aba" data-aba="tags" role="tab" aria-selected="false">Tags</button>
+          <button class="aba" data-aba="sugestoes" role="tab" aria-selected="false">Sugestões<span class="aba-selo" id="seloSugestoesClass" hidden></span></button>
           <button class="aba" data-aba="sinonimos" role="tab" aria-selected="false">Sinônimos</button>
           <button class="aba" data-aba="novidades" role="tab" aria-selected="false">Novidades<span class="aba-selo" id="seloSugestoes" hidden></span></button>
           <button class="aba" data-aba="importar" role="tab" aria-selected="false">Importar CSV</button>
@@ -279,6 +280,63 @@
             <tbody id="corpoTags"></tbody>
           </table>
         </div>
+      </section>
+
+      <!-- ========== ABA SUGESTÕES (categoria e tags para produtos vazios) ========== -->
+      <section id="aba-sugestoes" class="painel" hidden>
+        <p class="ajuda">
+          Categoria e tags para os produtos que estão <strong>sem</strong> elas. Em cima, as que a equipe
+          <strong>enviou pela busca do site</strong> (botão "Sugerir"); embaixo, os <strong>palpites automáticos</strong>,
+          tirados dos produtos parecidos. Corrija o que precisar nos campos e clique em <strong>Aprovar</strong>:
+          a categoria é gravada e as tags são <strong>acrescentadas</strong> (nenhuma é removida). Tudo fica no Histórico.
+        </p>
+        <div id="avisoSugestoes" class="alerta alerta--alerta" role="status" hidden><svg class="icone" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><div>As sugestões enviadas pelo site ainda não estão ativadas no banco. Rode o arquivo <code>supabase/migracoes/014_sugestoes_classificacao.sql</code> no SQL Editor do Supabase (veja o SETUP-SUPABASE.md). Os palpites automáticos abaixo já funcionam.</div></div>
+        <datalist id="listaCategoriasSug"></datalist>
+        <div class="barra-ferramentas barra-ferramentas--titulo">
+          <h3 class="subtitulo-aba">Enviadas pelo site</h3>
+          <span class="dica" id="infoSugEnviadas"></span>
+        </div>
+        <div class="tabela-wrap">
+          <table class="tabela-sugestoes">
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th>Tags (acrescentar)</th>
+                <th>Enviada por</th>
+                <th class="c-acoes"><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody id="corpoSugEnviadas"></tbody>
+          </table>
+        </div>
+        <div class="barra-ferramentas barra-ferramentas--titulo">
+          <h3 class="subtitulo-aba">Palpites automáticos</h3>
+          <div class="barra-ferramentas sug-filtro">
+            <span class="dica" id="infoSugAuto"></span>
+            <label class="sr-only" for="filtroSugAuto">Mostrar palpites para</label>
+            <select id="filtroSugAuto">
+              <option value="">Sem categoria ou sem tags</option>
+              <option value="cat">Só sem categoria</option>
+              <option value="tags">Só sem tags</option>
+            </select>
+          </div>
+        </div>
+        <div class="tabela-wrap">
+          <table class="tabela-sugestoes">
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th>Tags (acrescentar)</th>
+                <th>Confiança</th>
+                <th class="c-acoes"><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody id="corpoSugAuto"></tbody>
+          </table>
+        </div>
+        <p class="sug-mais"><button type="button" class="btn btn--secundario" id="btnMaisSugAuto" hidden>Mostrar mais</button></p>
       </section>
 
       <!-- ========== ABA SINÔNIMOS ========== -->

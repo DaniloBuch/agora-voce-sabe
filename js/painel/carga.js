@@ -4,6 +4,7 @@ import { prepararProduto } from "./util.js";
 import { carregarCategorias, atualizarSugestoesTags, renderizarCategorias } from "./categorias.js";
 import { carregarAreas, renderizarAreas } from "./areas.js";
 import { carregarNovidades } from "./novidades.js";
+import { carregarSugestoesEnviadas, carregarSugestoes } from "./sugestoes.js";
 import { podarSelecao, renderizarLista } from "./produtos.js";
 import { renderizarTags, indiceTags } from "./tags.js";
 import { fmtNum as fmt } from "../comum/numeros.js";
@@ -21,6 +22,7 @@ export async function carregarProdutos() {
   if (!estado._novidadesConferidas) {
     estado._novidadesConferidas = true;
     carregarNovidades(); // mostra no rótulo da aba quantas sugestões estão esperando
+    carregarSugestoesEnviadas(); // idem para as sugestões de categoria/tags enviadas pelo site
   }
   podarSelecao();
   atualizarSugestoesTags();
@@ -29,6 +31,7 @@ export async function carregarProdutos() {
   if (!$("#aba-tags").hidden) renderizarTags();
   if (!$("#aba-categorias").hidden) renderizarCategorias();
   if (!$("#aba-areas").hidden) renderizarAreas();
+  if (!$("#aba-sugestoes").hidden) carregarSugestoes();
 }
 
 export function atualizarKpis() {

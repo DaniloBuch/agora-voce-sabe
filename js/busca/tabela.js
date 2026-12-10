@@ -9,6 +9,7 @@ import { celulasLista } from "./lista-diaria-busca.js";
 import { celulaCotacao } from "./cotacao-busca.js";
 import { htmlAreasDoItem, renderizarAreas, renderizarCategorias } from "./gaveta.js";
 import { celulaSite, carregarLinksDaPagina } from "./site.js";
+import { htmlSugerir } from "./sugestao.js";
 import { fmtNum } from "../comum/numeros.js";
 import { atualizarEndereco } from "./endereco.js";
 import { fecharHistorico } from "./historico.js";
@@ -98,7 +99,7 @@ function linhaProduto(item, termos) {
         <tr>
           ${celulaCotacao(item)}
           <td class="col-sku"><button type="button" class="sku-copiar" data-sku="${escaparHtml(item.sku)}" title="Clique para copiar o código" aria-label="Copiar código ${escaparHtml(item.sku)}">${destacar(item.sku, termos)}</button></td>
-          <td class="col-desc"><span class="desc-texto">${destacar(item.descricao, termos)}</span>${htmlAreasDoItem(item)}${apelidosHtml}${item.unidade ? `<span class="desc-um">UM: ${escaparHtml(item.unidade)}</span>` : ""}${lista.resumoMobile}</td>
+          <td class="col-desc"><span class="desc-texto">${destacar(item.descricao, termos)}</span>${htmlAreasDoItem(item)}${apelidosHtml}${htmlSugerir(item)}${item.unidade ? `<span class="desc-um">UM: ${escaparHtml(item.unidade)}</span>` : ""}${lista.resumoMobile}</td>
           <td class="col-um">${item.unidade ? escaparHtml(item.unidade) : '<span class="lista-nd" title="Unidade não informada">—</span>'}</td>
           ${lista.colunas}
           <td class="col-ref">${destacar(item.referenciaOriginal, termos, item.referenciaOriginal.length - item.referencia.length)}</td>

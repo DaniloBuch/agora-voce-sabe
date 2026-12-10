@@ -187,6 +187,39 @@
     <!-- aviso rápido ao adicionar/remover da cotação -->
     <div class="aviso-cotacao" id="avisoCotacao" role="status" aria-live="polite" hidden></div>
 
+    <!-- Sugerir categoria e tags (produtos que estão sem): vai para revisão no painel -->
+    <dialog class="sug-dialogo" id="dlgSugestao" aria-labelledby="sugTitulo">
+      <form id="formSugestao" novalidate>
+        <p class="sug-dialogo__titulo" id="sugTitulo">Sugerir categoria e tags</p>
+        <p class="sug-produto"><span class="sug-produto__sku" id="sugSku"></span> <span id="sugDescricao"></span></p>
+        <p class="sug-dica">Sua sugestão vai para a revisão do administrador antes de aparecer na busca.</p>
+        <div class="sug-campo" id="sugCampoCategoria">
+          <label for="sugCategoria">Categoria</label>
+          <input id="sugCategoria" list="sugListaCategorias" maxlength="80" autocomplete="off" placeholder="Escolha da lista ou escreva uma nova" />
+          <datalist id="sugListaCategorias"></datalist>
+        </div>
+        <div class="sug-campo">
+          <label for="sugTags">Tags: outros nomes do produto</label>
+          <input id="sugTags" maxlength="400" autocomplete="off" placeholder="Separadas por vírgula. Ex.: espátula, pau de laranjeira" />
+          <span class="sug-tags-atuais" id="sugTagsAtuais"></span>
+        </div>
+        <div class="sug-palpites" id="sugPalpites" hidden></div>
+        <div class="sug-campo">
+          <label for="sugAutor">Seu nome (opcional)</label>
+          <input id="sugAutor" maxlength="80" autocomplete="name" />
+        </div>
+        <div class="sug-campo">
+          <label for="sugObs">Observação (opcional)</label>
+          <textarea id="sugObs" maxlength="300" rows="2"></textarea>
+        </div>
+        <p class="sug-erro" id="sugErro" role="alert"></p>
+        <div class="sug-botoes">
+          <button type="button" class="btn-explorar" id="sugCancelar">Cancelar</button>
+          <button type="submit" class="sug-enviar" id="sugEnviar">Enviar sugestão</button>
+        </div>
+      </form>
+    </dialog>
+
     <footer class="site-footer">
       <img
         class="site-footer__grafismo"

@@ -504,3 +504,27 @@ tr.linha-salva td { animation: linha-salva 1.6s var(--ease-out); }
 .campos-linha .campo[hidden] { display: none; }
 .campos-linha:has(.campo[hidden]) { grid-template-columns: 1fr; }
 .c-ref__um { display: block; margin-top: 2px; font-size: var(--fs-2xs); color: var(--text-muted); white-space: nowrap; }
+
+/* --- Aba Sugestões (categoria e tags para produtos vazios) ------------- */
+.tabela-sugestoes td { vertical-align: top; }
+.sug-prod { min-width: 260px; }
+.sug-prod__atual { display: block; margin-top: 4px; }
+.sug-prod__atual em { font-style: normal; color: var(--cbs-atencao); }
+.sug-cat { width: 22%; min-width: 180px; }
+.sug-tags { width: 28%; min-width: 200px; }
+.sug-input {
+  width: 100%; height: 34px; padding: 0 10px; box-sizing: border-box;
+  background: var(--cbs-neutro-000); border: 1px solid var(--border-default); border-radius: var(--radius-control);
+  box-shadow: var(--shadow-inset); outline: none; transition: var(--transition-control);
+}
+.sug-input:focus { border-color: var(--cbs-azul); box-shadow: var(--ring-focus); }
+.sug-quem { width: 1%; white-space: nowrap; }
+.sug-quem em { font-style: normal; color: var(--text-faint); }
+.sug-obs { display: block; max-width: 220px; margin-top: 4px; font-size: var(--fs-2xs); color: var(--text-body); white-space: normal; }
+.sug-confianca { font-variant-numeric: tabular-nums; font-weight: var(--fw-semibold); color: var(--text-muted); }
+.sug-filtro { margin: 0; gap: var(--sp-3); }
+.sug-mais { margin: var(--sp-3) 0 0; text-align: center; }
+.sug-mais:has(> [hidden]) { display: none; }
+.sug-filtro { flex-wrap: nowrap; }
+.sug-filtro select { width: auto; }
+.sug-tags .sug-input { min-width: 220px; }

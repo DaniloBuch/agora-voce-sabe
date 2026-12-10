@@ -12,6 +12,7 @@ import { iniciar as iniciarAtalhos } from "./atalhos.js";
 import { iniciar as iniciarGaveta } from "./gaveta.js";
 import { iniciar as iniciarPwa } from "./pwa.js";
 import { iniciar as iniciarHome } from "./home.js";
+import { iniciar as iniciarSugestao } from "./sugestao.js";
 
 iniciarDados();
 iniciarCampo();
@@ -25,3 +26,4 @@ iniciarAtalhos();
 iniciarGaveta();
 iniciarPwa();
 iniciarHome();
+iniciarSugestao();

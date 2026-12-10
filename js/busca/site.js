@@ -1,13 +1,12 @@
 /* Link para o site oficial (cbsmed.com.br): endereço do produto, ícones de foto/ficha
    e a miniatura da foto ao passar o mouse. */
 import { escaparHtml } from "../comum/texto.js";
+import { slugProduto, montarLink, buscarLinksSite } from "../comum/site-produto.js";
 import { tbody, resultsContainer } from "./dom.js";
 import { renderizarPagina } from "./tabela.js";
 import { E } from "./estado.js";
 
 /* ---------- Link para o site oficial (cbsmed.com.br) ---------- */
-
-const URL_SITE_PRODUTO = "https://cbsmed.com.br/produto/";
 
 // Endereços exatos sincronizados com o site (tabela links_site). Para gastar pouco tráfego, a busca
 // só pede os códigos da página que está na tela, e guarda o que já pediu.
@@ -17,38 +16,27 @@ const cacheLinks = new Map(); // sku -> { caminho, ficha, imagem } | null (não 
 
 const linksPedidos = new Set();
 
-// Descrição técnica -> endereço do produto, do mesmo jeito que o WordPress monta:
-// sem acento (ç -> c), minúsculas, "/" e "." viram traço, o resto que não é letra,
-// número, espaço, "_" ou "-" sai (vírgula, %, +, parênteses...), espaços viram traço.
-//   "FILME TRANSP TEGADERM CHG 8,5X11,5 C/CLOREX 2% 3M 1657R(25)"
-//   -> "filme-transp-tegaderm-chg-85x115-c-clorex-2-3m-1657r25"
-export function slugProduto(descricao) {
-  return String(descricao ?? "")
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[\/.\u2013\u2014]/g, "-")
-    .replace(/\u00d7/g, "x")
-    .replace(/[^a-z0-9 _-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/-{2,}/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
+export { slugProduto };
 
 // Endereço do produto no site. Com a sincronização, usa o endereço exato (resolve o "-2" do WordPress);
 // produto que não estava no site na última sincronização vai para a busca do site, que abre direto
 // o produto quando o nome bate. Sem sincronização (ou enquanto carrega), monta pela descrição.
 export function linkDoProduto(item) {
-  const info = linksSincronizados ? cacheLinks.get(item.sku) : undefined;
-  if (info) {
-    const url = info.caminho.startsWith("http") ? info.caminho : `${URL_SITE_PRODUTO}${info.caminho}/`;
-    return { url, exato: true, ficha: info.ficha || "", imagem: info.imagem || "", sincronizado: true };
-  }
-  if (info === null) {
-    return { url: `https://cbsmed.com.br/?s=${encodeURIComponent(item.descricao.replace(/\s+/g, " ").trim())}&post_type=product`, exato: false, ficha: "", imagem: "" };
-  }
-  return { url: `${URL_SITE_PRODUTO}${slugProduto(item.descricao)}/`, exato: true, ficha: "", imagem: "" };
+  return montarLink(item, linksSincronizados ? cacheLinks.get(item.sku) : undefined);
+}
+
+// Para a exportação: garante no cache os links (com a foto) de todos os itens, não só da página na tela.
+// Sem sincronização não faz nada (o link sai montado pela descrição, sem foto).
+export async function garantirLinks(itens) {
+  if (!linksSincronizados) return;
+  const faltam = itens.map((i) => i.sku).filter((sku) => !cacheLinks.has(sku));
+  if (!faltam.length) return;
+  const mapa = await buscarLinksSite(faltam);
+  if (!mapa) return;
+  mapa.forEach((info, sku) => {
+    cacheLinks.set(sku, info);
+    linksPedidos.add(sku);
+  });
 }
 
 const ICONE_SITE =
