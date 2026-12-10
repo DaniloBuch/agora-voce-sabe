@@ -2,7 +2,8 @@ import { escaparHtml as esc, formatarRef } from "../js/comum/texto.js";
 import { criarMotor, prepararItem } from "../js/busca/motor.js";
 import { fmt2, fmt4, fmtQtd, fmtSaldo, lerNumeroBR } from "../js/comum/numeros.js";
 import { copiarTexto, copiarHtml } from "../js/comum/copiar.js";
-import { carregarSheetJs } from "../js/comum/excel.js";
+import { carregarExcelComEstilos } from "../js/comum/excel.js";
+import { montarPlanilha, agoraTexto } from "../js/comum/excel-estilos.js";
 import { montarLink, buscarLinksSite, celulasImagemELink, ALTURA_LINHA_IMAGEM, LARGURA_COLUNA_IMAGEM } from "../js/comum/site-produto.js";
 import { carregarProdutos, carregarSinonimos } from "../js/comum/catalogo.js";
 import { cotacao } from "../js/comum/cotacao-store.js";
@@ -368,37 +369,40 @@ const motor = criarMotor();
     if (!linhas.length) return;
     const botao = $("#btnExcel");
     botao.disabled = true;
+    let X;
     try {
-      await carregarSheetJs();
+      X = await carregarExcelComEstilos();
     } catch (err) {
       botao.disabled = false;
       mensagem(err.message, "erro");
       return;
     }
     try {
-      const X = window.XLSX;
       const links = await linksDosItens(linhas.map((l) => ({ sku: l.codigo, descricao: l.descricao })));
       const total = centavos(linhas.reduce((s, l) => s + (l.total || 0), 0));
-      const cab = ["Item", "Código", "Imagem", "Descrição do produto", "UM", "Qtd.", "Vl. unit. (R$)", "Vl. total (R$)", "Página no site"];
-      const C = Object.fromEntries(cab.map((c, k) => [c, k]));
-      const aoa = [
-        cab,
-        ...linhas.map((l) => [l.item, l.codigo, "", l.descricao, l.um, l.qtd ?? "", l.unit ?? "", l.total ?? "", ""]),
-        ["", "", "", "", "", "", "Total geral (R$)", total, ""],
+      const colunas = [
+        { titulo: "Item", tipo: "centro", largura: 6 },
+        { titulo: "Código", tipo: "curto", largura: 9, texto: true },
+        { titulo: "Imagem", tipo: "imagem", largura: LARGURA_COLUNA_IMAGEM },
+        { titulo: "Descrição do produto", tipo: "texto", largura: 52 },
+        { titulo: "UM", tipo: "centro", largura: 6 },
+        { titulo: "Qtd.", tipo: "numero", largura: 10, numFmt: "#,##0.00" },
+        { titulo: "Vl. unit. (R$)", tipo: "numero", largura: 15, numFmt: "#,##0.0000" },
+        { titulo: "Vl. total (R$)", tipo: "numero", largura: 15, numFmt: "#,##0.00" },
+        { titulo: "Página no site", tipo: "link", largura: 15 },
       ];
-      const ws = X.utils.aoa_to_sheet(aoa);
-      for (let r = 1; r < aoa.length; r++) {
-        const cod = ws[X.utils.encode_cell({ r, c: C["Código"] })];
-        if (cod) { cod.t = "s"; cod.v = String(cod.v); cod.z = "@"; } // código com os zeros
-        [[C["Qtd."], "#,##0.00"], [C["Vl. unit. (R$)"], "#,##0.0000"], [C["Vl. total (R$)"], "#,##0.00"]].forEach(([c, z]) => {
-          const cel = ws[X.utils.encode_cell({ r, c })];
-          if (cel && cel.t === "n") cel.z = z;
-        });
-        // foto do site (=IMAGEM, clicável) e "Ver no site" com o hiperlink (a linha do total fica de fora)
-        if (r <= linhas.length) celulasImagemELink(X, ws, r, C["Imagem"], C["Página no site"], links[r - 1]);
-      }
-      ws["!cols"] = [{ wch: 6 }, { wch: 9 }, { wch: LARGURA_COLUNA_IMAGEM }, { wch: 62 }, { wch: 5 }, { wch: 9 }, { wch: 15 }, { wch: 15 }, { wch: 14 }];
-      if (links.some((l) => l.imagem)) ws["!rows"] = [{}, ...links.map((l) => (l.imagem ? { hpt: ALTURA_LINHA_IMAGEM } : {}))];
+      const C = Object.fromEntries(colunas.map((c, k) => [c.titulo, k]));
+      const n = linhas.length;
+      const { ws, primeiraLinha } = montarPlanilha(X, {
+        titulo: "Cotação · CBS",
+        info: `${n} ${n === 1 ? "item" : "itens"}  ·  Gerada em ${agoraTexto()}`,
+        colunas,
+        linhas: linhas.map((l) => [l.item, l.codigo, "", l.descricao, l.um, l.qtd ?? "", l.unit ?? "", l.total ?? "", ""]),
+        total: { colunaRotulo: C["Vl. unit. (R$)"], valores: { [C["Vl. unit. (R$)"]]: "Total geral (R$)", [C["Vl. total (R$)"]]: total } },
+        alturaLinha: (i) => (links[i].imagem ? { hpt: ALTURA_LINHA_IMAGEM } : { hpt: 22 }),
+      });
+      // foto do site (=IMAGEM, clicável) e "Ver no site" com o hiperlink
+      links.forEach((link, i) => celulasImagemELink(X, ws, primeiraLinha + i, C["Imagem"], C["Página no site"], link));
       const wb = X.utils.book_new();
       X.utils.book_append_sheet(wb, ws, "Cotação");
       const d = new Date();

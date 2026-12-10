@@ -1,5 +1,7 @@
-/* Exportar o resultado da busca para Excel (SheetJS carregado só quando alguém pede). */
-import { carregarSheetJs } from "../comum/excel.js";
+/* Exportar o resultado da busca para Excel formatado (biblioteca carregada só quando alguém pede). */
+import { carregarExcelComEstilos } from "../comum/excel.js";
+import { montarPlanilha, agoraTexto } from "../comum/excel-estilos.js";
+import { fmtNum } from "../comum/numeros.js";
 import { input } from "./dom.js";
 import { slugProduto, linkDoProduto, garantirLinks } from "./site.js";
 import { celulasImagemELink, ALTURA_LINHA_IMAGEM, LARGURA_COLUNA_IMAGEM } from "../comum/site-produto.js";
@@ -21,6 +23,19 @@ function nomeArquivoExportacao() {
   return `agora-voce-sabe_${base}_${data}.xlsx`;
 }
 
+// "Busca: "seringa" · Categoria: Luvas · 77 produtos · Exportado em 10/12/2026 às 12:05"
+function textoInformacoes(n, comLista) {
+  const termo = input.value.trim();
+  const partes = [];
+  if (termo) partes.push(`Busca: "${termo}"`);
+  if (E.categoriaAtual) partes.push(`Categoria: ${E.categoriaAtual}`);
+  if (E.areaAtual) partes.push(`Área: ${E.areaAtual}`);
+  partes.push(`${fmtNum.format(n)} ${n === 1 ? "produto" : "produtos"}`);
+  if (comLista) partes.push("saldo e preço da Lista Diária (consultivos)");
+  partes.push(`Exportado em ${agoraTexto()}`);
+  return partes.join("  ·  ");
+}
+
 async function exportarParaExcel() {
   if (!E.estadoLista || !E.estadoLista.itens.length) return;
   const rotulo = btnExportar.lastChild;
@@ -28,8 +43,7 @@ async function exportarParaExcel() {
   btnExportar.disabled = true;
   rotulo.textContent = "Gerando...";
   try {
-    await carregarSheetJs();
-    const X = window.XLSX;
+    const X = await carregarExcelComEstilos();
     const itens = itensNaOrdem(E.estadoLista);
     // foto e endereço exato do site para todos os itens (a tela só pede os da página visível);
     // sem internet ou sem sincronização, segue com o link montado pela descrição e sem foto
@@ -38,12 +52,26 @@ async function exportarParaExcel() {
     rotulo.textContent = "Gerando...";
     const comLista = window.ListaDiaria && window.ListaDiaria.ativa();
     const temParecidos = E.estadoLista.itens.length > E.estadoLista.nExatos;
-    const cab = ["SKU", "Imagem", "Descrição", "UM", "Referência", "Categoria", "Áreas de atuação", "Também conhecido por"];
-    if (comLista) cab.push("Saldo (Lista Diária)", "Preço campanha (Lista Diária)");
-    cab.push("Página no site");
-    if (temParecidos) cab.push("Observação");
-    const cImagem = cab.indexOf("Imagem");
-    const cLink = cab.indexOf("Página no site");
+    const colunas = [
+      { titulo: "SKU", tipo: "curto", largura: 9, texto: true },
+      { titulo: "Imagem", tipo: "imagem", largura: LARGURA_COLUNA_IMAGEM },
+      { titulo: "Descrição", tipo: "texto", largura: 50 },
+      { titulo: "UM", tipo: "centro", largura: 8 },
+      { titulo: "Referência", tipo: "curto", largura: 16, texto: true },
+      { titulo: "Categoria", tipo: "texto", largura: 22 },
+      { titulo: "Áreas de atuação", tipo: "texto", largura: 22 },
+      { titulo: "Também conhecido por", tipo: "texto", largura: 32 },
+    ];
+    if (comLista) {
+      colunas.push(
+        { titulo: "Saldo (Lista Diária)", tipo: "numero", largura: 12, numFmt: "#,##0.###" },
+        { titulo: "Preço campanha (Lista Diária)", tipo: "numero", largura: 15, numFmt: '"R$" #,##0.0000' },
+      );
+    }
+    colunas.push({ titulo: "Página no site", tipo: "link", largura: 15 });
+    if (temParecidos) colunas.push({ titulo: "Observação", tipo: "texto", largura: 18 });
+    const cImagem = colunas.findIndex((c) => c.titulo === "Imagem");
+    const cLink = colunas.findIndex((c) => c.titulo === "Página no site");
     const links = itens.map((item) => linkDoProduto(item));
     const linhas = itens.map((item, i) => {
       const l = [item.sku, "", item.descricao, item.unidade, item.referencia, item.categoria === "-" ? "" : item.categoria, item.areas.join(", "), item.tags.join(", ")];
@@ -51,33 +79,21 @@ async function exportarParaExcel() {
         const v = window.ListaDiaria.obter(item.sku);
         l.push(v && v.saldo !== null && v.saldo !== undefined ? v.saldo : "", v && v.preco ? v.preco : "");
       }
-      l.push(links[i].url);
+      l.push(""); // link: preenchido abaixo
       if (temParecidos) l.push(i >= E.estadoLista.nExatos ? "Parecido com a busca" : "");
       return l;
     });
-    const ws = X.utils.aoa_to_sheet([cab, ...linhas]);
-    // SKU e Referência como texto (o Excel não pode comer os zeros à esquerda); preço com 4 casas
-    const ref = X.utils.decode_range(ws["!ref"]);
-    let temFoto = false;
-    for (let r = 1; r <= ref.e.r; r++) {
-      for (const c of [0, cab.indexOf("Referência")]) {
-        const cel = ws[X.utils.encode_cell({ r, c })];
-        if (cel) { cel.t = "s"; cel.v = String(cel.v); cel.z = "@"; }
-      }
-      if (comLista) {
-        const saldo = ws[X.utils.encode_cell({ r, c: cab.indexOf("Saldo (Lista Diária)") })];
-        if (saldo && saldo.t === "n") saldo.z = "#,##0.##";
-        const preco = ws[X.utils.encode_cell({ r, c: cab.indexOf("Preço campanha (Lista Diária)") })];
-        if (preco && preco.t === "n") preco.z = '"R$" #,##0.0000';
-      }
-      // foto do site (=IMAGEM, clicável) e endereço da página como hiperlink
-      celulasImagemELink(X, ws, r, cImagem, cLink, links[r - 1], "url");
-      if (links[r - 1].imagem) temFoto = true;
-    }
-    ws["!cols"] = cab.map((c) => ({ wch: { SKU: 9, Imagem: LARGURA_COLUNA_IMAGEM, "Descrição": 62, "Referência": 20, Categoria: 24, "Áreas de atuação": 28, "Também conhecido por": 40, "Página no site": 60 }[c] || 18 }));
-    // linhas mais altas só quando há foto para mostrar
-    if (temFoto) ws["!rows"] = [{}, ...links.map((l) => (l.imagem ? { hpt: ALTURA_LINHA_IMAGEM } : {}))];
-    ws["!autofilter"] = { ref: ws["!ref"] };
+    const { ws, primeiraLinha } = montarPlanilha(X, {
+      titulo: E.estadoLista.modo === "explorar" ? "Catálogo completo · CBS" : "Produtos · CBS",
+      info: textoInformacoes(itens.length, comLista),
+      colunas,
+      linhas,
+      filtro: true,
+      // linhas com foto mais altas, para a miniatura aparecer
+      alturaLinha: (i) => (links[i].imagem ? { hpt: ALTURA_LINHA_IMAGEM } : {}),
+    });
+    // foto do site (=IMAGEM, clicável) e "Ver no site" com o endereço da página
+    links.forEach((link, i) => celulasImagemELink(X, ws, primeiraLinha + i, cImagem, cLink, link));
     const wb = X.utils.book_new();
     X.utils.book_append_sheet(wb, ws, "Resultados");
     X.writeFile(wb, nomeArquivoExportacao());
