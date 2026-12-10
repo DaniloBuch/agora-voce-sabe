@@ -490,6 +490,55 @@
     });
   }
 
+  /* ---------- Sugestões de categoria e tags (migração 014) ---------- */
+
+  // O site só ENVIA (anônimo, sem ler nada de volta).
+  async function enviarSugestao({ sku, categoria = "", tags = "", autor = "", observacao = "" }) {
+    await requisitar("sugestoes_classificacao", {
+      method: "POST",
+      corpo: { sku, categoria, tags, autor, observacao },
+      headers: { Prefer: "return=minimal" },
+      anonimo: true,
+    });
+  }
+
+  // A tabela existe? (o anônimo não pode ler: "sem permissão" = existe; 404 = migração não rodou)
+  let sugestoesSite = null;
+  async function sugestoesDisponiveis() {
+    if (sugestoesSite !== null) return sugestoesSite;
+    if (!configurado) return (sugestoesSite = false);
+    try {
+      await requisitar("sugestoes_classificacao?select=id&limit=0", { anonimo: true });
+      sugestoesSite = true;
+    } catch (erro) {
+      sugestoesSite = erro.status === 401 || erro.status === 403;
+    }
+    return sugestoesSite;
+  }
+
+  // Painel: [{ id, sku, categoria, tags, autor, observacao, status, criado_em }]. Lança erro 404 sem a migração.
+  async function listarSugestoes(status = "pendente") {
+    const resp = await requisitar(
+      `sugestoes_classificacao?select=*&status=eq.${encodeURIComponent(status)}&order=criado_em.asc&limit=500`,
+    );
+    return resp.json();
+  }
+
+  // Grava categoria e ACRESCENTA as tags no produto (uma transação); id nulo = sugestão automática
+  async function aprovarSugestao(sku, categoria, tags, id = null) {
+    await requisitar("rpc/aprovar_sugestao", {
+      method: "POST",
+      corpo: { p_sku: sku, p_categoria: categoria || "", p_tags: tags || "", p_id: id },
+    });
+  }
+
+  async function recusarSugestao(id) {
+    await requisitar(`sugestoes_classificacao?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      corpo: { status: "recusada", revisado_em: new Date().toISOString() },
+    });
+  }
+
   window.CBS_API = {
     configurado,
     entrar,
@@ -531,5 +580,10 @@
     criarSinonimo,
     atualizarSinonimo,
     excluirSinonimo,
+    enviarSugestao,
+    sugestoesDisponiveis,
+    listarSugestoes,
+    aprovarSugestao,
+    recusarSugestao,
   };
 })();

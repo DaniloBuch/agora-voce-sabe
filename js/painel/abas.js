@@ -7,6 +7,7 @@ import { renderizarAreas } from "./areas.js";
 import { carregarNovidades } from "./novidades.js";
 import { carregarSinonimos } from "./sinonimos.js";
 import { mostrarResumoLinks } from "./links-site.js";
+import { carregarSugestoes } from "./sugestoes.js";
 
 /* ---------------- abas ---------------- */
 
@@ -16,7 +17,7 @@ export function mostrarAba(nome) {
     b.classList.toggle("ativa", ativa);
     b.setAttribute("aria-selected", String(ativa));
   });
-  ["produtos", "categorias", "areas", "tags", "sinonimos", "novidades", "importar", "historico"].forEach((n) => {
+  ["produtos", "categorias", "areas", "tags", "sugestoes", "sinonimos", "novidades", "importar", "historico"].forEach((n) => {
     $(`#aba-${n}`).hidden = n !== nome;
   });
   if (nome === "historico") carregarHistorico();
@@ -25,6 +26,7 @@ export function mostrarAba(nome) {
   if (nome === "areas") renderizarAreas();
   if (nome === "novidades") carregarNovidades();
   if (nome === "sinonimos") carregarSinonimos();
+  if (nome === "sugestoes") carregarSugestoes();
   if (nome === "importar") mostrarResumoLinks();
 }
 
