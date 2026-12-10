@@ -95,13 +95,19 @@ function formulaImagem(url) {
  */
 export function celulasImagemELink(X, ws, r, cImagem, cLink, link, textoLink = "rotulo") {
   const alvo = { Target: link.url, Tooltip: "Abrir a página do produto no site" };
+  // mantém o estilo que a célula já tinha (planilha formatada)
+  const gravar = (c, cel) => {
+    const k = X.utils.encode_cell({ r, c });
+    const s = ws[k] && ws[k].s;
+    ws[k] = s ? { ...cel, s } : cel;
+  };
   if (cImagem != null) {
     const f = formulaImagem(link.imagem);
     // sem valor guardado: o Excel calcula a fórmula ao abrir o arquivo
-    ws[X.utils.encode_cell({ r, c: cImagem })] = f ? { t: "s", f, l: { ...alvo } } : { t: "s", v: "" };
+    gravar(cImagem, f ? { t: "s", f, l: { ...alvo } } : { t: "s", v: "" });
   }
   if (cLink != null) {
     const texto = textoLink === "url" ? link.url : link.exato ? ROTULO_LINK : "Procurar no site";
-    ws[X.utils.encode_cell({ r, c: cLink })] = { t: "s", v: texto, l: { ...alvo } };
+    gravar(cLink, { t: "s", v: texto, l: { ...alvo } });
   }
 }

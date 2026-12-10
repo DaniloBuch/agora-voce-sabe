@@ -11,7 +11,7 @@
 
    Ao mudar a lista de arquivos abaixo, aumente a VERSAO.
    ========================================================================== */
-const VERSAO = "v25";
+const VERSAO = "v26";
 const CACHE = `agora-voce-sabe-${VERSAO}`;
 const ESPERA_REDE_MS = 4000; // rede lenta: depois disso usa o que está guardado (se houver)
 
@@ -40,6 +40,7 @@ const ESSENCIAIS = [
   "js/comum/copiar.js",
   "js/comum/base-offline.js",
   "js/comum/excel.js",
+  "js/comum/excel-estilos.js",
   "js/comum/csv.js",
   "js/comum/catalogo.js",
   "js/comum/cotacao-store.js",

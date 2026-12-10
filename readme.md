@@ -101,7 +101,8 @@ aberto por um endereço `http(s)://` (GitHub Pages ou Live Server), não com doi
 | `novidades-site.json` | Sugestões de mensagem do sino, uma por atualização do site (o painel oferece para publicar) |
 | `areas-icones.js` | Ícones das áreas de atuação (Lucide, ISC), usados pelo site e pelo painel |
 | `manifest.webmanifest`, `sw.js`, `icons/` | App instalável (PWA). O `sw.js` guarda a lista de arquivos do site para abrir sem internet: **ao criar, mover ou apagar um arquivo, atualize a lista e aumente a `VERSAO`** |
-| `vendor/xlsx.full.min.js` | SheetJS 0.18.5 (Apache-2.0), carregado só quando alguém lê ou gera uma planilha |
+| `vendor/xlsx.full.min.js` | SheetJS 0.18.5 (Apache-2.0), carregado só quando alguém lê uma planilha (Lista Diária) |
+| `vendor/xlsx-js-style.min.js` | xlsx-js-style 1.2.0 (Apache-2.0, SheetJS com estilos de célula), carregado só quando alguém exporta o Excel formatado; visual em `js/comum/excel-estilos.js` |
 | `api.js` | Camada de acesso ao Supabase (login, listar, CRUD, importar, histórico, tags) |
 | `config.js` | Endereço do projeto e chave pública (`anon`) do Supabase |
 | `supabase/schema.sql` | Tabelas, políticas, triggers e funções do banco |
