@@ -39,6 +39,31 @@ for (const [nome, caminho] of Object.entries(PAGINAS)) {
   });
 }
 
+test("tutorial: 'Novo por aqui?' na primeira visita e botão do cabeçalho", async () => {
+  // ajuda.js marca o tutorial como visto; aqui desfaz para simular a primeira visita
+  const { pagina, erros } = await amb.abrir("", { antes: (p) => p.addInitScript(() => localStorage.removeItem("cbs_tutorial_visto")) });
+  await pagina.waitForSelector(".tut-boas[open]");
+  assert.match(await pagina.innerText(".tut-boas"), /comece por aqui/i);
+  await pagina.click('[data-boas="ver"]');
+  await pagina.waitForSelector("#tutorial[open]");
+  assert.equal(await pagina.evaluate(() => localStorage.getItem("cbs_tutorial_visto")), "1");
+  assert.equal(await pagina.isVisible(".tut-boas"), false);
+  assert.equal(await pagina.$$eval(".tut__cap", (b) => b.length), 4);
+  assert.equal(await pagina.getAttribute('.tut__cap[data-cap="0"]', "aria-selected"), "true");
+  await pagina.waitForTimeout(1500); // o roteiro anda (legenda e cursor)
+  assert.match(await pagina.innerText('[data-tut="legenda"]'), /SKU/);
+  await pagina.click('[data-tut="proximo"]');
+  assert.equal(await pagina.getAttribute('.tut__cap[data-cap="1"]', "aria-selected"), "true");
+  await pagina.keyboard.press("Escape");
+  await pagina.waitForSelector("#tutorial", { state: "hidden" });
+  // depois, só pelo botão do cabeçalho
+  await pagina.click("#btnTutorial");
+  await pagina.waitForSelector("#tutorial[open]");
+  assert.equal(await pagina.getAttribute('.tut__cap[data-cap="0"]', "aria-selected"), "true");
+  assert.deepEqual(erros, []);
+  await pagina.context().close();
+});
+
 test("o tema escolhido vale nas outras páginas", async () => {
   const { pagina } = await amb.abrir();
   await pagina.click(".btn-tema");

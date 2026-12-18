@@ -1,6 +1,8 @@
-/* Sugerir categoria e tags: botão "Sugerir" nos produtos que estão sem categoria ou sem tags e o
-   formulário que envia a sugestão para revisão no painel (migração 014). Os palpites automáticos
-   vêm dos produtos parecidos (js/comum/sugerir-classificacao.js) e só entram se a pessoa clicar. */
+/* Sugerir categoria e tags: botão "Sugerir" em TODOS os produtos e o formulário que envia a sugestão
+   para revisão no painel (migração 014). Sem categoria/tags, o botão pede o que falta; produto já
+   completo ganha "Sugerir tags" (mais apelidos comerciais: na aprovação as tags novas se SOMAM às
+   que já existem). Os palpites automáticos vêm dos produtos parecidos (js/comum/sugerir-classificacao.js)
+   e só entram se a pessoa clicar. */
 import { escaparHtml } from "../comum/texto.js";
 import { criarSugeridor } from "../comum/sugerir-classificacao.js";
 import { tbody, resultsContainer } from "./dom.js";
@@ -24,21 +26,28 @@ const btnEnviar = document.getElementById("sugEnviar");
 
 const semCategoria = (item) => !item.categoria || item.categoria === "-";
 
-function oQueFalta(item) {
+// o que o botão pede: o que falta ou, no produto já completo, mais tags
+function oQueSugerir(item) {
   const cat = semCategoria(item);
-  const tags = !item.tags.length;
-  return cat && tags ? "categoria e tags" : cat ? "categoria" : tags ? "tags" : "";
+  return cat && !item.tags.length ? "categoria e tags" : cat ? "categoria" : "tags";
 }
 
-/** Botão "Sugerir" sob a descrição (só nos produtos que estão sem categoria ou sem tags). */
+function dicaBotao(item) {
+  const cat = semCategoria(item);
+  const tags = !item.tags.length;
+  const falta = cat && tags ? "categoria e tags" : cat ? "categoria" : tags ? "tags" : "";
+  return falta
+    ? `Este produto está sem ${falta}. Sugira e o administrador revisa.`
+    : "Conhece outro nome (apelido comercial) para este produto? Sugira e o administrador revisa.";
+}
+
+/** Botão "Sugerir" sob a descrição (em todos os produtos). */
 export function htmlSugerir(item) {
   if (!ativo) return "";
-  const falta = oQueFalta(item);
-  if (!falta) return "";
   if (enviados.has(item.sku)) return `<div class="sugerir"><span class="sugerir__ok">✓ Sugestão enviada para revisão</span></div>`;
   return (
     `<div class="sugerir"><button type="button" class="sugerir__btn" data-sugerir="${escaparHtml(item.sku)}" ` +
-    `title="Este produto está sem ${falta}. Sugira e o administrador revisa.">+ Sugerir ${falta}</button></div>`
+    `title="${escaparHtml(dicaBotao(item))}">+ Sugerir ${oQueSugerir(item)}</button></div>`
   );
 }
 
@@ -73,7 +82,7 @@ function abrir(sku) {
   itemAtual = item;
   if (!sugeridor) sugeridor = criarSugeridor(E.database);
   const palpite = sugeridor(item);
-  document.getElementById("sugTitulo").textContent = `Sugerir ${oQueFalta(item)}`;
+  document.getElementById("sugTitulo").textContent = `Sugerir ${oQueSugerir(item)}`;
   document.getElementById("sugSku").textContent = item.sku;
   document.getElementById("sugDescricao").textContent = item.descricao;
   document.getElementById("sugCampoCategoria").hidden = !semCategoria(item);

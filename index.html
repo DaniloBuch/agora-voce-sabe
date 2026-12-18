@@ -19,6 +19,7 @@
   <body>
     <header class="site-header" data-pagina="busca"></header>
     <script src="js/componentes/cabecalho.js"></script>
+    <script src="js/componentes/tutorial.js" defer></script>
 
     <!-- Gaveta de categorias (off-canvas): abre pelo botão do cabeçalho, por cima da página -->
     <div class="gaveta-fundo" id="gavetaFundo" hidden></div>
@@ -187,7 +188,7 @@
     <!-- aviso rápido ao adicionar/remover da cotação -->
     <div class="aviso-cotacao" id="avisoCotacao" role="status" aria-live="polite" hidden></div>
 
-    <!-- Sugerir categoria e tags (produtos que estão sem): vai para revisão no painel -->
+    <!-- Sugerir categoria e tags (botão em todos os produtos): vai para revisão no painel -->
     <dialog class="sug-dialogo" id="dlgSugestao" aria-labelledby="sugTitulo">
       <form id="formSugestao" novalidate>
         <p class="sug-dialogo__titulo" id="sugTitulo">Sugerir categoria e tags</p>

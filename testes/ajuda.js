@@ -55,6 +55,8 @@ function ambiente() {
     await pagina.clock.setFixedTime(AGORA);
     // sorteios ("Você sabia?") sempre iguais
     await pagina.addInitScript(() => { let s = 7; Math.random = () => ((s = (s * 16807) % 2147483647) / 2147483647); });
+    // o "Novo por aqui?" do tutorial (primeira visita) não cobre as telas dos testes
+    await pagina.addInitScript(() => { try { localStorage.setItem("cbs_tutorial_visto", "1"); } catch (_) {} });
     // tudo que não é o site nem o Supabase (cbsmed.com.br, fontes externas) fica bloqueado
     await contexto.route((url) => !url.href.startsWith(amb.base) && !url.href.includes("supabase.co"), (r) => r.abort());
     const banco = await ligarSupabase(contexto, supabase);
