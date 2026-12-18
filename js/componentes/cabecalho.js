@@ -37,6 +37,7 @@
     login: '<path d="m10 17 5-5-5-5"></path><path d="M15 12H3"></path><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>',
     voltar: '<path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path>',
     lua: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    tutorial: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
     sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   };
 
@@ -75,6 +76,11 @@
         </div>`
     : "";
 
+  // Tutorial animado (js/componentes/tutorial.js abre; na primeira visita ele mesmo oferece)
+  const tutorial =
+    `<button type="button" class="site-header__cotacao site-header__tutorial" id="btnTutorial" aria-haspopup="dialog" title="Tutorial: veja como buscar, carregar a Lista Diária, montar a cotação e sugerir apelidos">` +
+    `${svg(16, ICONE.tutorial)}<span class="site-header__cotacao-rotulo">Tutorial</span></button>`;
+
   // sino (sino.js preenche): na página de novidades não precisa do link para ela mesma
   const rodapeSino =
     pagina === "novidades" ? "" : `<a class="sino-painel__rodape" href="${r("novidades/")}">Ver novidades do catálogo: entraram, saíram e preços →</a>`;
@@ -105,6 +111,7 @@
         ${novidades}
         ${cotacao}
         ${app}
+        ${tutorial}
         ${sino}
         ${saida}
         ${tema}
